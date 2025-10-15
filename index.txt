@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .word {
+      display: inline-block;
+      padding: 10px 20px;
+      margin: 10px;
+      background-color: #007BFF;
+      color: white;
+      border-radius: 5px;
+      cursor: grab;
+      transition: background-color 0.3s;
+    }
+
+    .word.correct {
+      background-color: #28a745;
+      cursor: pointer;
+    }
+
+    .spacer {
+      margin: 15px 0;
+    }
+
+    .drop-target {
+      min-height: 60px;
+      width: 250px;
+      margin: 0 auto;
+      border: 2px dashed #ccc;
+      background-color: #e0f7fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.3s;
+      font-style: italic;
+      color: #555;
+    }
+
+    .drop-target.over {
+      border-color: #28a745;
+    }
+
+    #imagePlaceholder {
+      margin: 20px auto;
+      width: 300px;
+      height: 170px;
+      background-color: #ffffff;
+      border: 1px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Draggable Words -->
+  <div class="words" id="wordBank">
+    <div class="word" draggable="true" id="word-ox">ox</div>
+    <div class="word" draggable="true" id="word-olive">olive</div>
+    <div class="word" draggable="true" id="word-octopus">octopus</div>
+  </div>
+
+  <!-- Image Placeholder -->
+  <div class="spacer">
+    <div id="imagePlaceholder"></div>
+  </div>
+
+  <!-- Drop Target -->
+  <div class="drop-target" id="dropBox" data-accepted="ox">
+
+  </div>
+
+  <script>
+    const words = document.querySelectorAll('.word');
+    const dropBox = document.getElementById('dropBox');
+    const wordBank = document.getElementById('wordBank');
+
+    words.forEach(word => {
+      word.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', word.id);
+      });
+    });
+
+    dropBox.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropBox.classList.add('over');
+    });
+
+    dropBox.addEventListener('dragleave', () => {
+      dropBox.classList.remove('over');
+    });
+
+    dropBox.addEventListener('drop', e => {
+      e.preventDefault();
+      dropBox.classList.remove('over');
+
+      const wordId = e.dataTransfer.getData('text/plain');
+      const wordElement = document.getElementById(wordId);
+      const actual = wordId.replace('word-', '');
+      const accepted = dropBox.getAttribute('data-accepted');
+
+      if (actual === accepted) {
+        dropBox.innerHTML = '';
+        dropBox.appendChild(wordElement);
+        wordElement.classList.add('correct');
+        wordElement.setAttribute('draggable', false);
+
+        wordElement.addEventListener('click', () => {
+          dropBox.innerHTML = 'Drop the correct word here';
+          wordBank.appendChild(wordElement);
+          wordElement.classList.remove('correct');
+          wordElement.setAttribute('draggable', true);
+        }, { once: true });
+      }
+    });
+  </script>
+
+</body>
+</html>
+
